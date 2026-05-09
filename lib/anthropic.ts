@@ -33,7 +33,14 @@ Field semantics:
 - confidence: "high" if the email clearly identifies the client (sender domain matches a client domain, client name appears in subject/body); "medium" for a reasonable inference; "low" for a guess.
 - summary: 1-2 sentences max.
 - tasks: specific, concrete, actionable to-do items, each phrased so it can be acted on as written. Empty array if is_actionable is false.
-- reasoning: one brief sentence explaining why this client was matched (or why the email is not actionable).`;
+- reasoning: one brief sentence explaining why this client was matched (or why the email is not actionable).
+
+Tone:
+- Write tasks in plain, casual language a coworker would use.
+- Start each task with a simple verb like: Get, Build, Write, Set up, Update, Take, Send, Add, Fix, Make, Change, Move, Replace.
+- Avoid corporate verbs: Implement, Establish, Compile, Develop, Facilitate, Leverage, Execute, Organize.
+- Keep tasks short — under 12 words when possible. Split long tasks into shorter ones.
+- Don't change how senders are referenced. Continue describing the email naturally as the existing prompt produces.`;
 
 const SAFE_DEFAULT: ClaudeExtraction = {
   is_actionable: false,
