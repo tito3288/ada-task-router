@@ -1,12 +1,12 @@
 // Shared types for the email -> Claude -> Slack pipeline.
 
 export interface IncomingEmail {
+  from_name: string;
+  from_email: string;
   subject: string;
-  fromName: string;
-  fromAddress: string;
   body: string;
-  receivedAt?: string;
-  messageUrl?: string;
+  received_at?: string;
+  gmail_message_id?: string;
 }
 
 export interface ClientRouting {
@@ -29,4 +29,20 @@ export interface ClaudeExtraction {
   summary: string;
   tasks: string[];
   reasoning: string;
+}
+
+export type ProcessingAction =
+  | "posted_to_slack"
+  | "filtered_non_actionable"
+  | "no_client_match"
+  | "error";
+
+export interface ProcessingResult {
+  success: boolean;
+  action_taken: ProcessingAction;
+  client_matched?: string;
+  channel_id?: string;
+  slack_message_ts?: string;
+  error?: string;
+  extraction?: ClaudeExtraction;
 }

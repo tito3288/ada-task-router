@@ -1,3 +1,5 @@
+@AGENTS.md
+
 # ADA Task Router — Project Context
 
 ## What This Project Does
