@@ -3,7 +3,12 @@
 // matches the client via Supabase, and posts a task list to the right Slack channel.
 
 import { extractTasksFromEmail } from "@/lib/anthropic";
-import { findClientByName, getActiveClients } from "@/lib/supabase";
+import {
+  findClientByName,
+  getActiveClients,
+  insertSlackMessage,
+  insertTasks,
+} from "@/lib/supabase";
 import { postTaskListToSlack } from "@/lib/slack";
 import type { IncomingEmail, ProcessingResult } from "@/lib/types";
 
@@ -113,8 +118,45 @@ export async function POST(request: Request): Promise<Response> {
       `[email-processor] matched client: ${client.client_name} → channel ${client.slack_channel_id}`,
     );
 
-    const ts = await postTaskListToSlack(client.slack_channel_id, email, extraction);
+    const { ts, taskTexts } = await postTaskListToSlack(
+      client.slack_channel_id,
+      email,
+      extraction,
+    );
     console.log(`[email-processor] posted to Slack ts=${ts}`);
+
+    try {
+      await insertSlackMessage({
+        slack_message_ts: ts,
+        slack_channel_id: client.slack_channel_id,
+        client_id: client.id,
+        email_subject: email.subject,
+        from_name: email.from_name,
+        from_email: email.from_email,
+        summary: extraction.summary,
+        confidence: extraction.confidence,
+      });
+      if (taskTexts.length > 0) {
+        await insertTasks(
+          taskTexts.map((task_text, task_index) => ({
+            slack_message_ts: ts,
+            slack_channel_id: client.slack_channel_id,
+            task_index,
+            task_text,
+            is_completed: false,
+            client_id: client.id,
+          })),
+        );
+      }
+      console.log(
+        `[email-processor] persisted message + ${taskTexts.length} task rows`,
+      );
+    } catch (persistErr) {
+      console.error(
+        "[email-processor] tasks insert failed, message will not have persistent state:",
+        persistErr,
+      );
+    }
 
     const result: ProcessingResult = {
       success: true,

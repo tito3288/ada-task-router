@@ -46,3 +46,30 @@ export interface ProcessingResult {
   error?: string;
   extraction?: ClaudeExtraction;
 }
+
+export interface Task {
+  id: string;
+  slack_message_ts: string;
+  slack_channel_id: string;
+  task_index: number;
+  task_text: string;
+  is_completed: boolean;
+  client_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SlackMessageRecord {
+  id: string;
+  slack_message_ts: string;
+  slack_channel_id: string;
+  client_id: string | null;
+  email_subject: string;
+  from_name: string;
+  from_email: string;
+  summary: string;
+  confidence: Confidence;
+  posted_at: string;
+  created_at: string;
+  updated_at: string;
+}
